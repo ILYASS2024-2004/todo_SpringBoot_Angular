@@ -1,0 +1,59 @@
+<div class="container">
+
+  <header>
+    <h1>Mes Tâches</h1>
+    <button mat-icon-button (click)="toggleTheme()">
+      <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </header>
+
+  <section class="add-todo">
+    <input #input type="text" placeholder="Nouvelle tâche..." (keyup.enter)="addTodo(input.value); input.value=''">
+    
+    <select [(ngModel)]="selectedImportance" class="importance-select">
+      <option value="IMPORTANTE">Urgent</option>
+      <option value="INTERMEDIAIRE">Normal</option>
+      <option value="AUTRE">Faible</option>
+    </select>
+
+    <button mat-mini-fab color="primary" (click)="addTodo(input.value); input.value=''">
+      <mat-icon>add</mat-icon>
+    </button>
+  </section>
+
+  @if (isLoading()) {
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  }
+  @else {
+    <section class="todos">
+      @for (todo of sortedTodos(); track todo.id) {
+        
+        <article class="todo-item" 
+                 [class]="todo.importance"
+                 [class.done]="todo.completed">
+          
+          <label class="checkbox">
+            <input type="checkbox" [checked]="todo.completed" (change)="toggle(todo)">
+            <span class="checkmark"></span>
+          </label>
+          
+          <div class="todo-content">
+            <span [class.completed]="todo.completed">{{ todo.title }}</span>
+            <small class="badge">{{ todo.importance }}</small>
+          </div>
+
+          <button mat-icon-button color="warn" (click)="delete(todo.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </article>
+
+      } @empty {
+        <div class="empty">
+          <mat-icon>check_circle</mat-icon>
+          <p>Aucune tâche ! Profite</p>
+        </div>
+      }
+    </section>
+  }
+</div>
